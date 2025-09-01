@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Şikayet Et{% endblock %}
+{% block content %}
+<div class="content-box">
+    {% if report_type == 'product' %}
+        <h1>"{{ item.name }}" Ürününü Şikayet Et</h1>
+    {% else %}
+        <h1>Kullanıcı {{ item.anon_id }}'ı Şikayet Et</h1>
+    {% endif %}
+    
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div>
+            {{ form.reason.label }}<br>
+            {{ form.reason(rows=6, style="width:100%;") }}
+        </div>
+        {{ form.submit(class="button button-danger") }}
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Takas Teklifi Yap{% endblock %}
+{% block content %}
+    <div class="content-box">
+        <h1>Takas Teklifi Yap</h1>
+        <p><strong>İstediğiniz Ürün:</strong> {{ target_product.name }} (Satıcı: Kullanıcı {{ target_product.seller.anon_id }})</p>
+        <p>Lütfen bu ürüne karşılık olarak teklif etmek istediğiniz kendi ürününüzü seçin.</p>
+    </div>
+
+    {% if user_products %}
+    <form method="POST">
+        <div class="product-grid-container">
+            {% for product in user_products %}
+            <div class="product-card-selectable">
+                <label>
+                    <input type="radio" name="offered_product_id" value="{{ product.id }}" required>
+                    <div class="product-info">
+                        <div class="product-image-placeholder">Ürün Görseli</div>
+                        <h4 class="product-name">{{ product.name }}</h4>
+                        <p class="product-price">{{ "%.2f"|format(product.price) }} TL</p>
+                    </div>
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="button" style="width: 100%; padding: 15px; font-size: 1.2em; margin-top: 20px;">Takas Teklifini Gönder</button>
+    </form>
+    {% else %}
+    <div class="content-box">
+        <p>Takas teklifinde bulunabileceğiniz onaylanmış bir ürününüz yok. Lütfen önce <a href="{{ url_for('add_product') }}">ürün ekleyin</a>.</p>
+    </div>
+    {% endif %}
+
+<style>
+    /* DEĞİŞİKLİK BURADA: Grid yapısı 4'lü olarak sabitlendi ve responsive hale getirildi */
+    .product-grid-container { 
+        display: grid; 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 20px; 
+    }
+    .product-card-selectable { border: 2px solid transparent; border-radius: 8px; cursor: pointer; }
+    .product-card-selectable input[type="radio"] { display: none; }
+    .product-card-selectable input[type="radio"]:checked + .product-info {
+        border-color: #007bff;
+        box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+    }
+    .product-card-selectable .product-info {
+        background-color: #fff; border: 2px solid #ddd; border-radius: 8px;
+        padding: 15px; text-align: center;
+    }
+    .product-image-placeholder { height: 150px; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center; color: #888; border-radius: 4px; margin-bottom: 10px; }
+    .product-name { font-size: 1em; margin: 0 0 5px 0; border: none; padding: 0; }
+    .product-price { font-size: 1.2em; font-weight: 700; }
+    /* Responsive ayarlar eklendi */
+    @media (max-width: 1400px) { .product-grid-container { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 1100px) { .product-grid-container { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) { .product-grid-container { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}

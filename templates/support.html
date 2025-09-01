@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Destek Merkezi{% endblock %}
+{% block content %}
+<div class="content-box">
+    <h1>Destek Merkezi</h1>
+    <p>Sorunlarınızı veya sorularınızı bize iletmek için yeni bir destek bileti oluşturabilirsiniz.</p>
+    
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div>
+            {{ form.subject.label }}<br>
+            {{ form.subject }}
+        </div>
+        <div>
+            {{ form.content.label }}<br>
+            {{ form.content(rows=5) }}
+        </div>
+        <div>
+            {{ form.submit(class="button") }}
+        </div>
+    </form>
+</div>
+
+<div class="content-box">
+    <h2>Destek Biletleriniz</h2>
+    {% if tickets %}
+        {% for ticket in tickets %}
+        <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
+            <p><strong>Konu:</strong> <a href="{{ url_for('view_ticket', ticket_id=ticket.id) }}">{{ ticket.subject }}</a></p>
+            <p><strong>Durum:</strong> {{ ticket.status }}</p>
+            <p><small>Oluşturulma: {{ ticket.timestamp.strftime('%d-%m-%Y %H:%M') }}</small></p>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>Henüz oluşturulmuş bir destek biletiniz yok.</p>
+    {% endif %}
+</div>
+{% endblock %}

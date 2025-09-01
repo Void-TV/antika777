@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Admin Paneli{% endblock %}
+{% block content %}
+    <h1>Admin Paneli</h1>
+
+    <!-- Destek Biletleri (Aynı Kalabilir) -->
+    <h2>Bekleyen Destek Biletleri</h2>
+    <!-- ... bilet kodları ... -->
+    <hr>
+    
+    <h2>Onay Bekleyen Ürünler</h2>
+    {% for product in products %}
+        <div class="content-box">
+            <p><strong>Ürün:</strong> {{ product.name }} | <strong>Satıcı:</strong> Kullanıcı {{ product.seller.anon_id }} <span style="color: #666; font-size: 0.9em;">({{ product.seller.name }} {{ product.seller.surname }})</span></p>
+            <p>
+                <!-- HATA DÜZELTMESİ: Fonksiyon adları Türkçeleştirildi -->
+                <a href="{{ url_for('urunu_onayla', urun_id=product.id) }}" class="button">Onayla</a>
+                <a href="{{ url_for('urunu_reddet', urun_id=product.id) }}" class="button button-danger">Reddet</a>
+            </p>
+        </div>
+    {% else %}
+        <p>Bekleyen ürün yok.</p>
+    {% endfor %}
+    <hr>
+
+    <!-- Reklam Onayı Kaldırıldı -->
+
+    <h2>Onay Bekleyen Satışlar</h2>
+    {% set all_orders = (final_orders + auction_won_orders)|sort(attribute='id', reverse=True) %}
+    {% for order in all_orders %}
+        <div class="content-box">
+            <p><strong>Ürün:</strong> {{ order.product_info.name }} (x{{ order.quantity }})</p>
+            <p>
+                <strong>Alıcı:</strong> Kullanıcı {{ order.buyer.anon_id }} <span style="color: #666; font-size: 0.9em;">({{ order.buyer.name }} {{ order.buyer.surname }})</span> | 
+                <strong>Satıcı:</strong> Kullanıcı {{ order.product_info.seller.anon_id }} <span style="color: #666; font-size: 0.9em;">({{ order.product_info.seller.name }} {{ order.product_info.seller.surname }})</span>
+            </p>
+            <p><strong>Fiyat:</strong> {{ order.offer_price }} TL</p>
+            <p><strong>Talep Türü:</strong> 
+                {% if order.status == 'Satıcı Onayladı' %} Satıcı Onayladı
+                {% elif order.status == 'Mezat Kazanıldı' %} Mezat Kazanımı
+                {% else %} {{ order.status }}
+                {% endif %}
+            </p>
+            <!-- HATA DÜZELTMESİ: Fonksiyon adı Türkçeleştirildi -->
+            <p><a href="{{ url_for('satisi_onayla', siparis_id=order.id) }}" class="button">Satışı Onayla</a></p>
+        </div>
+    {% else %}
+        <p>Onay bekleyen satış yok.</p>
+    {% endfor %}
+    <hr>
+
+    <h2>Açık Şikayetler</h2>
+    {% for report in reports %}
+        <div class="content-box" style="border-left: 4px solid #f0ad4e;">
+            <p><strong>Şikayet Eden:</strong> Kullanıcı {{ report.reporter.anon_id }}</p>
+            <p><strong>Şikayet Edilen:</strong> 
+                {% if report.reported_product %}
+                    Ürün: <a href="{{ url_for('urun_detaylari', urun_id=report.reported_product.id) }}">{{ report.reported_product.name }}</a>
+                    (Satıcı: Kullanıcı {{ report.reported_user.anon_id }})
+                {% else %}
+                    Kullanıcı: <a href="{{ url_for('magaza', anon_id=report.reported_user.anon_id) }}">{{ report.reported_user.anon_id }}</a>
+                {% endif %}
+            </p>
+            <p><strong>Neden:</strong> {{ report.reason }}</p>
+            <p><small>{{ report.timestamp.strftime('%d-%m-%Y %H:%M') }}</small></p>
+            <!-- Buraya şikayeti kapat/işleme al butonları eklenebilir -->
+        </div>
+    {% else %}
+        <p>Açık şikayet bulunmuyor.</p>
+    {% endfor %}
+{% endblock %}

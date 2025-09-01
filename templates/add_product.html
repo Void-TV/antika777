@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Ürün Ekle{% endblock %}
+{% block content %}
+<div class="content-box">
+    <h1>Ürün Ekle</h1>
+    <!-- YENİ: Dosya yükleme için form tipi değişti -->
+    <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div>
+            {{ form.name.label }}<br>
+            {{ form.name(size=40) }}
+        </div>
+        <div>
+            {{ form.description.label }}<br>
+            {{ form.description(rows=4, style="width: 100%;") }}
+        </div>
+        <div>
+            {{ form.price.label }}<br>
+            {{ form.price(type="number", step="0.01", min="0.01") }}
+        </div>
+        <div>
+            {{ form.stock.label(text='Ürün Adedi') }}<br>
+            {{ form.stock(type="number", min="1") }}
+        </div>
+        <div>
+            {{ form.publication_channel.label }}<br>
+            {{ form.publication_channel }}
+        </div>
+        <hr style="margin: 20px 0;">
+        <!-- YENİ: Dosya yükleme alanları eklendi -->
+        <div>
+            {{ form.thumbnail_image.label }}<br>
+            {{ form.thumbnail_image }}
+             {% for error in form.thumbnail_image.errors %}
+                <span style="color: red;">[{{ error }}]</span>
+            {% endfor %}
+        </div>
+        <div style="margin-top: 15px;">
+            {{ form.other_media.label }}<br>
+            {{ form.other_media(multiple="multiple") }}
+             {% for error in form.other_media.errors %}
+                <span style="color: red;">[{{ error }}]</span>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top: 20px;">
+            {{ form.submit(class="button") }}
+        </div>
+    </form>
+</div>
+{% endblock %}

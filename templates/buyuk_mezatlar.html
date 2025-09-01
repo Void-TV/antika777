@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Büyük Mezatlar{% endblock %}
+{% block content %}
+    <h1>Aktif Mezat</h1>
+    {% if auction %}
+        <div class="content-box auction-item">
+            <p><strong>Ürün:</strong> <a href="{{ url_for('product_details', product_id=auction.product.id) }}">{{ auction.product.name }}</a></p>
+            <p><strong>Satıcı:</strong> Kullanıcı {{ auction.product.seller.anon_id }}</p>
+            <p><strong>Güncel Teklif:</strong> {{ auction.current_bid }} TL</p>
+            
+            {% set end_time = auction.start_time + timedelta(minutes=auction.duration_minutes) %}
+            {% set remaining_seconds = (end_time - datetime.utcnow()).total_seconds() %}
+            
+            <p><strong>Kalan Süre: </strong><span class="countdown" data-seconds="{{ remaining_seconds | int }}">Yükleniyor...</span></p>
+
+            {% if remaining_seconds > 0 and current_user.id != auction.product.seller_id %}
+                <a href="{{ url_for('bid', auction_id=auction.id) }}" class="button">Teklif Ver</a>
+            {% elif remaining_seconds > 0 and current_user.id == auction.product.seller_id %}
+                <p><em>Kendi ürününüze teklif veremezsiniz.</em></p>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="content-box">
+            <p>Şu anda aktif bir mezat bulunmamaktadır.</p>
+        </div>
+    {% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const countdownEl = document.querySelector('.countdown');
+    if (!countdownEl) return;
+
+    let totalSeconds = parseInt(countdownEl.getAttribute('data-seconds'));
+
+    const timer = setInterval(() => {
+        if (totalSeconds <= 0) {
+            clearInterval(timer);
+            countdownEl.textContent = 'Mezat Sona Erdi';
+            const bidButton = document.querySelector('.auction-item .button');
+            if (bidButton) bidButton.style.display = 'none';
+            return;
+        }
+
+        totalSeconds--;
+
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        countdownEl.textContent = `${hours} saat ${minutes} dakika ${seconds} saniye`;
+    }, 1000);
+});
+</script>
+{% endblock %}

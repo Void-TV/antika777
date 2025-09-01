@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}{{ channel_title }}{% endblock %}
+
+{% block content %}
+<div class="content-box">
+    <h1>{{ channel_title }}</h1>
+    {% include '_filters.html' %}
+</div>
+
+<div class="product-grid-container">
+    {% if products %}
+        {% for product in products %}
+        <div class="product-card">
+            <div class="product-image-container">
+                 {% if product.thumbnail %}
+                    <img src="{{ url_for('static', filename=app_config['PRODUCT_MEDIA_FOLDER'] + '/' + product.thumbnail) }}" alt="{{ product.name }}" class="product-image">
+                {% else %}
+                    <div class="product-image-placeholder">Ürün Görseli</div>
+                {% endif %}
+            </div>
+            <div class="product-info">
+                <h4 class="product-name"><a href="{{ url_for('urun_detaylari', urun_id=product.id) }}">{{ product.name }}</a></h4>
+                <div class="product-seller">Satıcı: <a href="{{ url_for('magaza', anon_id=product.seller.anon_id) }}">{{ product.seller.anon_id }}</a></div>
+                <div class="product-price">{{ "%.2f"|format(product.price) }} TL</div>
+                <!-- YENİ: Kanal 'Takas' ise buton değişir -->
+                {% if product.publication_channel == 'Takas' %}
+                     <a href="{{ url_for('takas_teklif_et', hedef_urun_id=product.id) }}" class="button">Takas Teklif Et</a>
+                {% else %}
+                     <a href="{{ url_for('urun_detaylari', urun_id=product.id) }}" class="button">Teklif Ver</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="no-products-found">
+        <p>Bu alanda gösterilecek ürün bulunamadı.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .product-grid-container { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+        gap: 20px; 
+    }
+    .product-card { background-color: #fff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+    .product-image-container { width: 100%; padding-top: 100%; position: relative; background-color: #f0f0f0; }
+    .product-image-placeholder { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #888; }
+    .product-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+    .product-info { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+    .product-name { font-size: 1em; margin: 0 0 5px 0; min-height: 2.6em; }
+    .product-seller { font-size: 0.8em; color: #666; margin-bottom: 10px; }
+    .product-price { font-size: 1.2em; font-weight: 700; margin-top: auto; margin-bottom: 15px; }
+    .no-products-found { grid-column: 1 / -1; background-color: #fff; padding: 40px; text-align: center; border-radius: 8px; }
+    .product-info .button { width: 100%; box-sizing: border-box; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var slider = document.getElementById('price-slider');
+    var minPriceInput = document.getElementById('min_price_input');
+    var maxPriceInput = document.getElementById('max_price_input');
+    var minPriceDisplay = document.getElementById('min-price-display');
+    var maxPriceDisplay = document.getElementById('max-price-display');
+
+    noUiSlider.create(slider, {
+        start: [{{ min_price or 0 }}, {{ max_price or max_price }}],
+        connect: true,
+        range: {
+            'min': 0,
+            'max': {{ max_price }}
+        },
+        format: {
+            to: function (value) {
+                return Math.round(value);
+            },
+            from: function (value) {
+                return Number(value);
+            }
+        }
+    });
+
+    slider.noUiSlider.on('update', function (values, handle) {
+        var value = values[handle];
+        if (handle === 0) {
+            minPriceInput.value = value;
+            minPriceDisplay.innerHTML = value;
+        } else {
+            maxPriceInput.value = value;
+            maxPriceDisplay.innerHTML = value;
+        }
+    });
+});
+</script>
+{% endblock %}

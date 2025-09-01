@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% block title %}Mağazam{% endblock %}
+
+{% block content %}
+
+<div class="content-box">
+    <h1>Mağazam - Kullanıcı {{ current_user.anon_id }}</h1>
+    <p class="dashboard-actions">
+        <a href="{{ url_for('urun_ekle') }}" class="button">Yeni Ürün Ekle</a>
+        <a href="{{ url_for('favorilerim') }}" class="button button-secondary">Favorilerim</a>
+    </p>
+</div>
+
+<h2 style="margin-top: 30px;">Ürünlerin</h2>
+<div class="product-grid-container">
+    {% for product in products %}
+    <div class="product-card">
+        <div class="product-image-placeholder" style="font-size: 0.9em; padding: 10px; box-sizing: border-box;">
+            <strong>Durum:</strong><br>
+            {% if product.status == 'Talep İletildi' %}
+                Admin Onayı Bekliyor
+            {% elif product.status == 'Onaylandı' %}
+                Yayında
+            {% else %}
+                {{ product.status }}
+            {% endif %}
+        </div>
+        
+        <div class="product-info">
+            <h4 class="product-name">
+                <a href="{{ url_for('urun_detaylari', urun_id=product.id) }}">{{ product.name }}</a>
+            </h4>
+            <div class="product-price">{{ "%.2f"|format(product.price) }} TL</div>
+            <div class="product-seller">Adet: {{ product.stock }}</div>
+            
+            <div class="product-actions">
+                <a href="{{ url_for('urun_duzenle', urun_id=product.id) }}" class="button">Düzenle</a>
+                
+                <button type="button" class="button button-danger" onclick='openModal("delete", {{ product.name | tojson }}, "{{ url_for('urunu_sil', urun_id=product.id) }}")'>Sil</button>
+
+                {% if product.status == 'Onaylandı' %}
+                    {% if not product.is_promoted %}
+                        <button type="button" class="button button-promote" onclick='openModal("promote", {{ product.name | tojson }}, "{{ url_for('promote_product', urun_id=product.id) }}")'>Öne Çıkar</button>
+                    {% endif %}
+                    {% if not product.auction %}
+                        <button type="button" class="button" style="background-color: #673ab7;" onclick='openModal("auction", {{ product.name | tojson }}, "{{ url_for('mezat_baslat', urun_id=product.id) }}")'>Mezata Koy</button>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="no-products-found" style="grid-column: 1 / -1;">
+        <p>Henüz ürün eklemedin.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 style="margin-top: 40px;">Gelen Takas Teklifleri</h2>
+{% if gelen_takas_teklifleri %}
+    {% for trade in gelen_takas_teklifleri %}
+    <div class="content-box offer-box">
+        <p>
+            <strong>Kullanıcı {{ trade.offerer.anon_id }}</strong>, sizin 
+            <strong><a href="{{ url_for('urun_detaylari', urun_id=trade.target_product.id) }}">{{ trade.target_product.name }}</a></strong>
+            ürününüze karşılık kendi 
+            <strong><a href="{{ url_for('urun_detaylari', urun_id=trade.offered_product.id) }}">{{ trade.offered_product.name }}</a></strong>
+            ürününü teklif ediyor.
+        </p>
+        <div class="offer-actions">
+            <a href="{{ url_for('takas_onayla', takas_id=trade.id) }}" class="button">Takası Onayla</a>
+            <a href="{{ url_for('takas_reddet', takas_id=trade.id) }}" class="button button-danger">Reddet</a>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="content-box">
+        <p>Bekleyen takas teklifiniz bulunmamaktadır.</p>
+    </div>
+{% endif %}
+
+
+<h2 style="margin-top: 40px;">Gelen Fiyat Teklifleri</h2>
+{% if gelen_fiyat_teklifleri %}
+    {% for offer in gelen_fiyat_teklifleri %}
+        <div class="content-box offer-box">
+            <p>
+                <strong>Kullanıcı {{ offer.buyer.anon_id }}</strong>,
+                <strong><a href="{{ url_for('urun_detaylari', urun_id=offer.product_info.id) }}">{{ offer.product_info.name }}</a></strong>
+                ürününüz için <strong>{{ offer.quantity }}</strong> adet
+                <strong>{{ "%.2f"|format(offer.offer_price) }} TL</strong> teklif ediyor.
+            </p>
+            <div class="offer-actions">
+                <a href="{{ url_for('teklifi_onayla', siparis_id=offer.id) }}" class="button">Teklifi Onayla</a>
+                <a href="{{ url_for('teklifi_reddet', siparis_id=offer.id) }}" class="button button-danger">Reddet</a>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="content-box">
+        <p>Bekleyen fiyat teklifiniz bulunmamaktadır.</p>
+    </div>
+{% endif %}
+
+<style>
+    .dashboard-actions { display: flex; gap: 10px; }
+    .button-secondary { background-color: #6c757d; }
+    .button-secondary:hover { background-color: #5a6268; }
+    .product-grid-container { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+        gap: 20px; 
+    }
+    .product-card { 
+        background-color: #fff; 
+        border-radius: 8px; 
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+        display: flex; 
+        flex-direction: column; 
+        overflow: hidden; 
+    }
+    .product-image-placeholder { 
+        height: 120px; 
+        background-color: #f0f0f0; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        color: #888; 
+        text-align: center; 
+    }
+    .product-info { 
+        padding: 15px; 
+        flex-grow: 1; 
+        display: flex; 
+        flex-direction: column; 
+    }
+    .product-name { 
+        font-size: 1em; 
+        margin: 0 0 5px 0; 
+        border: none; 
+        padding: 0; 
+        line-height: 1.3; 
+        min-height: 2.6em; 
+    }
+    .product-name a { 
+        color: #111; 
+        text-decoration: none; 
+    }
+    .product-seller { 
+        font-size: 0.9em; 
+        color: #666; 
+        margin-bottom: 10px; 
+    }
+    .product-price { 
+        font-size: 1.2em; 
+        font-weight: 700; 
+        margin-bottom: 15px; 
+        margin-top: auto; 
+    }
+    .product-actions { 
+        display: flex; 
+        flex-wrap: wrap; 
+        gap: 8px; 
+        margin-top: auto; 
+    }
+    .product-actions .button { 
+        flex: 1 1 auto; 
+        margin-top: 0; 
+        padding: 8px 5px; 
+        font-size: 0.9em; 
+    }
+    .button.button-promote { 
+        background-color: #ff9800; 
+    }
+    .button.button-promote:hover { 
+        background-color: #f57c00; 
+    }
+    .no-products-found { 
+        background-color: #fff; 
+        padding: 40px; 
+        text-align: center; 
+        border-radius: 8px; 
+    }
+    .offer-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .offer-box p {
+        margin: 0;
+        flex-grow: 1;
+    }
+    .offer-actions {
+        margin-left: 20px;
+        flex-shrink: 0;
+    }
+</style>
+
+{% endblock %}

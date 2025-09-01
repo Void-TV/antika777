@@ -1,0 +1,51 @@
+<!-- Bu dosya, base.html içindeki JavaScript tarafından içerik oluşturmak için kullanılır. -->
+<!-- Bu yüzden tek başına bir anlamı yoktur, ama projenin çalışması için gereklidir. -->
+
+<!-- Örnek Silme Modalı İçeriği -->
+<div id="deleteModalTemplate" style="display: none;">
+    <p><strong>"{productName}"</strong> adlı ürünü kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</p>
+    <form method="POST" action="{formAction}">
+        <div class="modal-footer">
+            <button type="button" class="button" onclick="closeModal()" style="background-color: #6c757d; margin-right: 10px;">Vazgeç</button>
+            <button type="submit" class="button button-danger">Evet, Sil</button>
+        </div>
+    </form>
+</div>
+
+<!-- Örnek Öne Çıkarma Modalı İçeriği -->
+<div id="promoteModalTemplate" style="display: none;">
+    <p><strong>"{productName}"</strong> ürününü öne çıkar.</p>
+    <form method="POST" action="{formAction}">
+        <div class="form-group">
+            <label for="duration_days_promote">Kaç Gün Boyunca Öne Çıkarılsın?</label>
+            <select name="duration_days" id="duration_days_promote">
+                <option value="7">7 Gün</option>
+                <option value="15">15 Gün</option>
+                <option value="30">30 Gün</option>
+            </select>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="button" onclick="closeModal()" style="background-color: #6c757d; margin-right: 10px;">Vazgeç</button>
+            <button type="submit" class="button">Onayla</button>
+        </div>
+    </form>
+</div>
+
+<!-- Örnek Mezat Modalı İçeriği -->
+<div id="auctionModalTemplate" style="display: none;">
+    <p><strong>"{productName}"</strong> ürünü için mezat başlat.</p>
+    <form method="POST" action="{formAction}">
+        <div class="form-group">
+            <label for="duration_days_auction">Mezat Kaç Gün Sürecek?</label>
+            <select name="duration_days" id="duration_days_auction">
+                <option value="1">1 Gün</option>
+                <option value="3">3 Gün</option>
+                <option value="7">7 Gün</option>
+            </select>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="button" onclick="closeModal()" style="background-color: #6c757d; margin-right: 10px;">Vazgeç</button>
+            <button type="submit" class="button">Mezat Başlat</button>
+        </div>
+    </form>
+</div>

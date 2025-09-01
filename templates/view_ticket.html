@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Bilet: {{ ticket.subject }}{% endblock %}
+{% block content %}
+<div class="content-box">
+    <h1>Konu: {{ ticket.subject }}</h1>
+    <p><strong>Durum:</strong> {{ ticket.status }} | <strong>Bileti Açan:</strong> Kullanıcı {{ ticket.user.anon_id }}
+        {% if current_user.is_admin %}
+            <span style="color: #666; font-size: 0.9em;">({{ ticket.user.name }} {{ ticket.user.surname }})</span>
+        {% endif %}
+    </p>
+    {% if ticket.assigned_admin %}
+        <p><strong>İlgilenen Admin:</strong> Kullanıcı {{ ticket.assigned_admin.anon_id }}</p>
+    {% endif %}
+</div>
+
+<div class="content-box">
+    <h3>Mesajlar</h3>
+    {% for message in messages %}
+        {% if message.sender.is_admin %}
+            <div style="border: 1px solid #ddd; border-radius: 5px; padding: 10px; margin-bottom: 10px; background-color: #eaf2fa;">
+                <p><strong>Admin ({{ message.sender.username }})</strong> <small>({{ message.timestamp.strftime('%d-%m-%Y %H:%M') }})</small></p>
+                <p>{{ message.content | nl2br }}</p>
+            </div>
+        {% else %}
+            <div style="border: 1px solid #ddd; border-radius: 5px; padding: 10px; margin-bottom: 10px; background-color: #f9f9f9;">
+                <p><strong>Siz (Kullanıcı {{ message.sender.anon_id }})</strong> <small>({{ message.timestamp.strftime('%d-%m-%Y %H:%M') }})</small></p>
+                <p>{{ message.content | nl2br }}</p>
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>
+
+{% if ticket.status != 'Kapatıldı' %}
+    <div class="content-box">
+        <h3>Cevap Yaz</h3>
+        <form method="POST" action="{{ url_for('view_ticket', ticket_id=ticket.id) }}">
+            {{ form.hidden_tag() }}
+            <div>
+                {{ form.content.label }}
+                {{ form.content(rows=5, class="form-control") }}
+            </div>
+            <div>
+                {{ form.submit(class="button") }}
+            </div>
+        </form>
+    </div>
+{% endif %}
+
+{# Admin için bilet yönetim paneli #}
+{% if current_user.is_admin and ticket.status != 'Kapatıldı' and (ticket.assigned_admin_id == current_user.id or not ticket.assigned_admin_id) %}
+<hr>
+<div class="content-box" style="background-color: #fffbe6;">
+    <h3>Admin İşlemleri</h3>
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+        
+        <div style="flex: 1; min-width: 250px;">
+            <h4>Bileti Sonlandır</h4>
+            <form action="{{ url_for('close_ticket', ticket_id=ticket.id) }}" method="POST">
+                {{ close_form.hidden_tag() }}
+                {{ close_form.reason.label }}
+                {% for subfield in close_form.reason %}
+                    <div>{{ subfield }} {{ subfield.label }}</div>
+                {% endfor %}
+                <div style="margin-top: 10px;">
+                    {{ close_form.notes.label }}<br>
+                    {{ close_form.notes(rows=3, class="form-control") }}
+                </div>
+                {{ close_form.submit(class="button", style="background-color: #f44336;") }}
+            </form>
+        </div>
+
+        {% if ticket.assigned_admin_id == current_user.id and transfer_form.admin_id.choices|length > 0 %}
+        <div style="flex: 1; min-width: 250px;">
+            <h4>Bileti Devret</h4>
+            <form action="{{ url_for('transfer_ticket', ticket_id=ticket.id) }}" method="POST">
+                {{ transfer_form.hidden_tag() }}
+                <div>
+                    {{ transfer_form.admin_id.label }}<br>
+                    {{ transfer_form.admin_id(class="form-control") }}
+                </div>
+                {{ transfer_form.submit(class="button", style="background-color: #ff9800;") }}
+            </form>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endif %}
+{% endblock %}

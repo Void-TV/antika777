@@ -1,0 +1,51 @@
+<form method="GET" class="filter-form">
+    {# Arama sayfasından gelen 'q' ve 'kanal' parametrelerini korumak için gizli inputlar #}
+    {% if query is defined and query %}
+        <input type="hidden" name="q" value="{{ query }}">
+    {% endif %}
+    {% if current_channel is defined and current_channel %}
+         <input type="hidden" name="kanal" value="{{ current_channel }}">
+    {% endif %}
+     {% if channel_title is defined and channel_title %}
+         <input type="hidden" name="kanal" value="{{ channel_title }}">
+    {% endif %}
+
+    <div class="filter-group">
+        <label for="sort_by">Sırala</label>
+        <select name="sort_by" id="sort_by" class="filter-select" onchange="this.form.submit()">
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>En Yeni İlanlar</option>
+            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Fiyata Göre (Artan)</option>
+            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Fiyata Göre (Azalan)</option>
+        </select>
+    </div>
+    
+    <div class="filter-group price-range-group">
+        <label>Fiyat Aralığı</label>
+        <div id="price-slider"></div>
+        <div class="price-range-values">
+            <span id="min-price-display"></span> TL - <span id="max-price-display"></span> TL
+        </div>
+        <input type="hidden" name="min_price" id="min_price_input">
+        <input type="hidden" name="max_price" id="max_price_input">
+    </div>
+
+    <button type="submit" class="button">Filtrele</button>
+</form>
+
+<style>
+    .filter-form { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; }
+    .filter-group { display: flex; flex-direction: column; }
+    .filter-group label { margin-bottom: 5px; font-size: 0.9em; font-weight: 500; }
+    .filter-select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    .price-range-group { flex-grow: 1; max-width: 400px; }
+    .price-range-values { margin-top: 10px; text-align: center; font-size: 0.9em; }
+    .filter-form .button { margin-top: 0; }
+
+    /* noUiSlider stilleri */
+    #price-slider { height: 10px; margin-top: 10px; }
+    .noUi-target { background: #e0e0e0; border-radius: 5px; border: none; box-shadow: none; }
+    .noUi-connect { background: #007bff; }
+    .noUi-handle { border: 2px solid #fff; border-radius: 50%; width: 20px; height: 20px; right: -10px; top: -5px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); cursor: pointer; }
+    .noUi-handle:focus { outline: none; }
+    .noUi-handle .noUi-tooltip { display: none; }
+</style>

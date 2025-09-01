@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Ürünü Öne Çıkar{% endblock %}
+{% block content %}
+<div class="content-box">
+    <h1>"{{ product.name }}" Ürününü Öne Çıkar</h1>
+    <p>Bu ürünü belirli bir süre boyunca kenar çubuğunda ve arama sonuçlarında üst sıralarda gösterebilirsiniz. Bu işlem ücretlidir (ödeme sistemi entegre edilecek).</p>
+    <form method="POST">
+        <label for="duration_days">Kaç Gün Boyunca Öne Çıkarılsın?</label>
+        <select name="duration_days" id="duration_days" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+            <option value="7">7 Gün</option>
+            <option value="15">15 Gün</option>
+            <option value="30">30 Gün</option>
+        </select>
+        <button type="submit" class="button" style="margin-top: 20px;">Öne Çıkar</button>
+    </form>
+</div>
+{% endblock %}

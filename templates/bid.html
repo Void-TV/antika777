@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Teklif Ver{% endblock %}
+{% block content %}
+<div class="content-box">
+    <h1>{{ product.name }} için Teklif Ver</h1>
+    <p><strong>Güncel Teklif:</strong> {{ auction.current_bid }} TL</p>
+    <p><strong>Satıcı:</strong> Kullanıcı {{ product.seller.anon_id }}</p>
+    
+    {% set end_time = auction.start_time + timedelta(minutes=auction.duration_minutes) %}
+    {% set remaining_time = (end_time - datetime.utcnow()).total_seconds() %}
+
+    {% if remaining_time > 0 %}
+        <p>Kalan Süre: {{ (remaining_time // 3600) | int }} saat {{ ((remaining_time % 3600) // 60) | int }} dakika {{ (remaining_time % 60) | int }} saniye</p>
+    {% else %}
+        <p>Mezat sona erdi.</p>
+    {% endif %}
+
+    {% if current_user.is_authenticated and product.seller_id != current_user.id and remaining_time > 0 %}
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div>
+                {{ form.bid_amount.label }}<br>
+                {{ form.bid_amount(type="number", step="0.01") }}<br>
+            </div>
+            <div>
+                {{ form.submit }}
+            </div>
+        </form>
+    {% elif current_user.is_authenticated and product.seller_id == current_user.id %}
+        <p><em>Kendi ürününüz için teklif veremezsiniz.</em></p>
+    {% elif not current_user.is_authenticated %}
+        <p><a href="{{ url_for('login') }}">Teklif vermek için giriş yapın</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

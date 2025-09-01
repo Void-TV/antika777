@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Bilgi Bankası{% endblock %}
+
+{% block content %}
+<div class="content-box">
+    <h1>Bilgi Bankası</h1>
+    <p>Antikalar, koleksiyonculuk ve sanat tarihi hakkında merak ettiğiniz her şey burada.</p>
+</div>
+
+{% set categories = articles|map(attribute='category')|unique|list %}
+{% for category in categories %}
+<div class="content-box">
+    <h2>{{ category }}</h2>
+    <ul class="article-list">
+        {% for article in articles if article.category == category %}
+            <li><a href="{{ url_for('bilgi_makale', slug=article.slug) }}">{{ article.title }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endfor %}
+
+<style>
+    .article-list {
+        list-style-type: none;
+        padding-left: 0;
+    }
+    .article-list li {
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .article-list li:last-child {
+        border-bottom: none;
+    }
+    .article-list a {
+        color: #0056b3;
+        text-decoration: none;
+        font-weight: 500;
+    }
+     .article-list a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}

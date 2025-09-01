@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Hesap Ayarları{% endblock %}
+
+{% block content %}
+<div class="content-box">
+    <h1>Hesap Ayarları</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="form-field">
+            {{ form.name.label }}<br>
+            {{ form.name(size=40) }}
+        </div>
+        <div class="form-field">
+            {{ form.surname.label }}<br>
+            {{ form.surname(size=40) }}
+        </div>
+        <div class="form-field">
+            {{ form.email.label }}<br>
+            {{ form.email(size=40) }}
+        </div>
+        <div class="form-field">
+            {{ form.phone.label }}<br>
+            {{ form.phone(size=40) }}
+        </div>
+        <div class="form-field">
+            {{ form.address.label }}<br>
+            {{ form.address(rows=4, style="width: 100%;") }}
+        </div>
+        <div style="margin-top: 20px;">
+            {{ form.submit(class="button") }}
+        </div>
+    </form>
+</div>
+<style>
+.form-field { margin-bottom: 15px; }
+</style>
+{% endblock %}

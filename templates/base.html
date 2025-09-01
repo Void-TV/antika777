@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- ... (head bölümü aynı, değişiklik yok) ... -->
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: #e9eef2;
+        }
+        a { text-decoration: none; }
+        .header-svg-container {
+            width: 100%;
+            height: 120px;
+            position: relative;
+            background-color: #0052D4; 
+        }
+        .header-svg-background {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; z-index: 1;
+        }
+        .svg-main-shape { 
+            fill: #0052D4; 
+            stroke: rgba(255, 255, 255, 0.7); 
+            stroke-width: 1.5;
+        }
+        .svg-separator { stroke: rgba(255, 255, 255, 0.4); stroke-width: 1.5; fill: none; }
+        .header-clickable-content {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; z-index: 2; 
+        }
+        .header-btn {
+            position: absolute; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; color: #fff;
+            font-weight: 700; text-align: center;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+            transition: transform 0.2s ease-out, filter 0.2s ease-out;
+            box-sizing: border-box; 
+            padding: 0 5px;
+        }
+        .header-btn:hover {
+            transform: scale(1.05); filter: brightness(1.2);
+        }
+        #btn-buyuk-mezatlar { top: 0; left: 0; width: 21.5%; height: 33.33%; clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%); font-size: 14px;}
+        #btn-nadide-ozel    { top: 33.33%; left: 0; width: 19.4%; height: 33.33%; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); font-size: 14px;}
+        #btn-borsa          { top: 0; left: 19.4%; width: 21.5%; height: 50%; clip-path: polygon(15.3% 0, 100% 0, 84.7% 100%, 0 100%); font-size: 16px; padding-left: 30px; }
+        #btn-gezgin-bulucu  { top: 50%; left: 19.4%; width: 21.5%; height: 50%; clip-path: polygon(0 0, 84.7% 0, 100% 100%, 15.3% 100%); font-size: 16px; padding-left: 30px; }
+        #btn-kokpit         { top: 0; left: 40.9%; width: 24.1%; height: 33.33%; clip-path: polygon(7.69% 0, 100% 0, 92.3% 100%, 0 100%); font-size: 16px; }
+        #btn-magazam        { top: 33.33%; left: 42.8%; width: 20.4%; height: 33.33%; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); font-size: 16px; }
+        .search-bar-wrapper { top: 66.66%; left: 44.8%; width: 16.4%; height: 33.33%; }
+        #btn-sergi-meydani  { top: 0; left: 65%; width: 22%; height: 50%; clip-path: polygon(15.3% 0, 100% 0, 84.7% 100%, 0 100%); font-size: 16px; padding-right: 30px; }
+        #btn-takas          { top: 50%; left: 65%; width: 22%; height: 50%; clip-path: polygon(0 0, 84.7% 0, 100% 100%, 15.3% 100%); font-size: 16px; padding-right: 30px; }
+        #btn-iletisim { top: 0; left: 87%; width: 13%; height: 33.33%; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%); font-size: 14px;}
+        #btn-bilgi    { top: 33.33%; left: 89.5%; width: 10.5%; height: 33.33%; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); font-size: 14px;}
+        #btn-cikis    { top: 66.66%; left: 87%; width: 13%; height: 33.33%; clip-path: polygon(0 0, 100% 0, 100% 100%, 10% 100%); font-size: 14px;}
+        
+        .search-bar-form { display: flex; width: 100%; height: 27px; align-items: stretch; position: relative; }
+        .search-bar-form input { flex-grow: 1; border: none; padding: 0 12px; border-radius: 20px 0 0 20px; font-size: 13px; font-family: 'Poppins', sans-serif; font-weight: 500; background-color: rgba(255,255,255,0.9); }
+        .search-bar-form button { border: none; background-color: rgba(255,255,255,0.9); padding: 0 12px; cursor: pointer; border-radius: 0 20px 20px 0; font-size: 16px; }
+        
+        .site-container { display: flex; padding: 20px; gap: 20px; }
+        .left-sidebar { flex: 0 0 350px; }
+        .main-content { flex: 1; min-width: 0; }
+        .ad-item { border: 1px solid #ddd; margin-bottom: 15px; padding: 10px; background-color: #fff; text-align: center; border-radius: 5px; }
+        .ad-item img { max-width: 100%; height: auto; border-radius: 4px; margin-bottom: 10px; }
+        .content-box { margin-bottom: 15px; padding: 20px; border: 1px solid #ddd; background-color: #fff; border-radius: 8px; }
+        h1, h2, h3 { color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 0; }
+        .button { display: inline-block; padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; text-align: center; font-size: 14px; margin-top: 10px; }
+        .button:hover { background-color: #0056b3; }
+        .button.button-danger { background-color: #dc3545; }
+        .button.button-danger:hover { background-color: #c82333; }
+        .button-link-danger { color: #dc3545; text-decoration: underline; font-size: 0.9em; }
+        .button-link-danger:hover { color: #c82333; }
+
+        .alert { padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px; }
+        .alert-success { color: #155724; background-color: #d4edda; border-color: #c3e6cb; }
+        .alert-danger { color: #721c24; background-color: #f8d7da; border-color: #f5c6cb; }
+        .alert-info { color: #0c5460; background-color: #d1ecf1; border-color: #bee5eb; }
+    </style>
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <header class="header-svg-container">
+        <svg class="header-svg-background" width="100%" height="120" viewBox="0 0 1300 120" preserveAspectRatio="none">
+            <path class="svg-main-shape" d="M0 0 H280 L247.5 40 H0 Z"/>
+            <path class="svg-main-shape" d="M0 40 H247.5 V80 H0 Z"/>
+            <path class="svg-main-shape" d="M0 80 H247.5 L280 120 H0 Z"/>
+            <path class="svg-main-shape" d="M252 0 H531.5 L564 40 V80 L531.5 120 H252 L219.5 80 V40 Z"/>
+            <path class="svg-separator" d="M219.5 60 H564"/>
+            <path class="svg-main-shape" d="M531.5 0 H845 L812.5 40 H564 Z"/>
+            <path class="svg-main-shape" d="M564 40 H812.5 V80 H564 Z"/>
+            <path class="svg-main-shape" d="M564 80 H812.5 L845 120 H531.5 Z"/>
+            <path class="svg-main-shape" d="M845 0 H1105 L1137.5 40 V80 L1105 120 H845 L812.5 80 V40 Z"/>
+            <path class="svg-separator" d="M812.5 60 H1137.5"/>
+            <path class="svg-main-shape" d="M1105 0 H1300 V40 H1137.5 Z"/>
+            <path class="svg-main-shape" d="M1137.5 40 H1300 V80 H1137.5 Z"/>
+            <path class="svg-main-shape" d="M1137.5 80 H1300 V120 H1105 Z"/>
+        </svg>
+
+        <div class="header-clickable-content">
+            <a href="{{ url_for('anasayfa') }}" id="btn-buyuk-mezatlar" class="header-btn">Büyük Mezatlar</a>
+            <a href="{{ url_for('kategori_goster', kategori_url=category_to_url['Nadide ve Özel']) }}" id="btn-nadide-ozel" class="header-btn">Nadide ve Özel</a>
+            <a href="{{ url_for('kategori_goster', kategori_url=category_to_url['Borsa']) }}" id="btn-borsa" class="header-btn">Borsa</a>
+            <a href="{{ url_for('kategori_goster', kategori_url=category_to_url['Gezgin Bulucu S.Y.H']) }}" id="btn-gezgin-bulucu" class="header-btn">Gezgin Bulucu S.Y.H</a>
+            <a href="{{ url_for('hesabim') }}" id="btn-kokpit" class="header-btn">Kokpit</a>
+            <a href="{{ url_for('kontrol_paneli') }}" id="btn-magazam" class="header-btn">Mağazam</a>
+            
+            <div class="header-btn search-bar-wrapper">
+                 <form class="search-bar-form" action="{{ url_for('arama') }}" method="GET">
+                    <input type="text" name="q" placeholder="Ara..." value="{{ request.args.get('q', '') }}" required>
+                    <button type="submit">🔍</button>
+                </form>
+            </div>
+            
+            <a href="{{ url_for('kategori_goster', kategori_url=category_to_url['Sergi Meydanı']) }}" id="btn-sergi-meydani" class="header-btn">Sergi Meydanı</a>
+            <a href="{{ url_for('kategori_goster', kategori_url=category_to_url['Takas']) }}" id="btn-takas" class="header-btn">Takas</a>
+            <a href="{{ url_for('iletisim') }}" id="btn-iletisim" class="header-btn">İletişim</a>
+            <a href="{{ url_for('bilgi') }}" id="btn-bilgi" class="header-btn">Bilgi</a>
+            <a href="{{ url_for('cikis_yap') }}" id="btn-cikis" class="header-btn">Çıkış Yap</a>
+        </div>
+    </header>
+    {% endif %}
+
+    <div class="site-container">
+        <aside class="left-sidebar">
+            <h3>Öne Çıkan Ürünler</h3>
+            {% if promoted_products %}
+                {% for product in promoted_products %}
+                <div class="ad-item">
+                     {% if product.thumbnail %}
+                        <img src="{{ url_for('static', filename=app_config['PRODUCT_MEDIA_FOLDER'] + '/' + product.thumbnail) }}" alt="{{ product.name }}">
+                    {% endif %}
+                    <p><strong><a href="{{ url_for('urun_detaylari', urun_id=product.id) }}">{{ product.name }}</a></strong></p>
+                    <p>{{ "%.2f"|format(product.price) }} TL</p>
+                    <p><small>Satıcı: Kullanıcı {{ product.seller.anon_id }}</small></p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="content-box">
+                    <p>Öne çıkan ürün bulunmamaktadır.</p>
+                </div>
+            {% endif %}
+        </aside>
+        
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- MODAL YAPISI (TÜM MODALLAR İÇİN) -->
+    <div id="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center;">
+        <div id="modal-content" style="background: #fff; padding: 30px; border-radius: 8px; max-width: 500px; width: 90%; position: relative;">
+            <!-- Modal içeriği buraya JavaScript ile eklenecek -->
+        </div>
+    </div>
+    
+    <!-- GİZLİ MODAL ŞABLONLARI -->
+    {% include '_modal.html' %}
+
+    <!-- HESAP DOĞRULAMA MODALI -->
+    {% if current_user.is_authenticated and not current_user.is_confirmed %}
+    <div id="confirmation-modal-overlay" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center;">
+        <div style="background: #fff; padding: 30px; border-radius: 8px; max-width: 500px; width: 90%; text-align: center;">
+            <h1 style="margin-top:0;">Hesabınızı Doğrulayın</h1>
+            <p>Tüm özellikleri kullanabilmek için lütfen e-posta adresinize gönderilen linke tıklayarak hesabınızı doğrulayın.</p>
+            <p style="font-size: 0.9em; color: #888;">E-postayı bulamadıysanız spam klasörünüzü kontrol etmeyi unutmayın.</p>
+            <a href="{{ url_for('onay_tekrar_gonder') }}" class="button" style="margin-top: 10px; width: auto; display: inline-block;">Doğrulama Linkini Tekrar Gönder</a>
+            <a href="{{ url_for('cikis_yap') }}" style="display: block; margin-top: 20px; color: #666;">Çıkış Yap</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
+    <script>
+    // Modal'ı kapatma fonksiyonu
+    function closeModal() {
+        const modalOverlay = document.getElementById('modal-overlay');
+        if (modalOverlay) {
+            modalOverlay.style.display = 'none';
+        }
+    }
+
+    // Modal'ı açma ve içeriğini doldurma fonksiyonu
+    function openModal(type, productName, formAction) {
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+        if (!modalOverlay || !modalContent) return;
+
+        let templateId = '';
+        if (type === 'delete') templateId = 'deleteModalTemplate';
+        else if (type === 'promote') templateId = 'promoteModalTemplate';
+        else if (type === 'auction') templateId = 'auctionModalTemplate';
+        else return;
+
+        const template = document.getElementById(templateId);
+        if (!template) return;
+
+        let contentHtml = template.innerHTML;
+        contentHtml = contentHtml.replace(/{productName}/g, productName);
+        contentHtml = contentHtml.replace(/{formAction}/g, formAction);
+
+        modalContent.innerHTML = contentHtml;
+        modalOverlay.style.display = 'flex';
+        
+        modalOverlay.addEventListener('click', function(event) {
+            if (event.target === modalOverlay) {
+                closeModal();
+            }
+        });
+    }
+    </script>
+</body>
+</html>

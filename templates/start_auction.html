@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Mezat Başlat{% endblock %}
+{% block content %}
+    <h1>{{ product.name }} için Mezat Başlat</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div>
+            {{ form.duration_minutes.label }}<br>
+            {{ form.duration_minutes(type="number", min="1") }} (dakika cinsinden)<br>
+        </div>
+        <div>
+            {{ form.submit }}
+        </div>
+    </form>
+{% endblock %}

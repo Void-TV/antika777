@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Kokpit{% endblock %}
+
+{% block content %}
+<div class="content-box">
+    <h1>Kokpit</h1>
+    <p>Gelen tekliflerinizi yönetebilir ve hesap ayarlarınızı güncelleyebilirsiniz.</p>
+    <a href="{{ url_for('hesap_ayarlari') }}" class="button">Hesap Ayarları</a>
+</div>
+
+<h2 style="margin-top: 40px;">Gelen Takas Teklifleri</h2>
+{% if gelen_takas_teklifleri %}
+    {% for trade in gelen_takas_teklifleri %}
+    <div class="content-box offer-box">
+        <p>
+            <strong>Kullanıcı {{ trade.offerer.anon_id }}</strong>, sizin 
+            <strong><a href="{{ url_for('urun_detaylari', urun_id=trade.target_product.id) }}">{{ trade.target_product.name }}</a></strong>
+            ürününüze karşılık kendi 
+            <strong><a href="{{ url_for('urun_detaylari', urun_id=trade.offered_product.id) }}">{{ trade.offered_product.name }}</a></strong>
+            ürününü teklif ediyor.
+        </p>
+        <div class="offer-actions">
+            <a href="{{ url_for('takas_onayla', takas_id=trade.id) }}" class="button">Takası Onayla</a>
+            <a href="{{ url_for('takas_reddet', takas_id=trade.id) }}" class="button button-danger">Reddet</a>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="content-box">
+        <p>Bekleyen takas teklifiniz bulunmamaktadır.</p>
+    </div>
+{% endif %}
+
+
+<h2 style="margin-top: 40px;">Gelen Fiyat Teklifleri</h2>
+{% if gelen_fiyat_teklifleri %}
+    {% for offer in gelen_fiyat_teklifleri %}
+        <div class="content-box offer-box">
+            <p>
+                <strong>Kullanıcı {{ offer.buyer.anon_id }}</strong>,
+                <strong><a href="{{ url_for('urun_detaylari', urun_id=offer.product_info.id) }}">{{ offer.product_info.name }}</a></strong>
+                ürününüz için <strong>{{ offer.quantity }}</strong> adet
+                <strong>{{ "%.2f"|format(offer.offer_price) }} TL</strong> teklif ediyor.
+            </p>
+            <div class="offer-actions">
+                <a href="{{ url_for('teklifi_onayla', siparis_id=offer.id) }}" class="button">Teklifi Onayla</a>
+                <a href="{{ url_for('teklifi_reddet', siparis_id=offer.id) }}" class="button button-danger">Reddet</a>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="content-box">
+        <p>Bekleyen fiyat teklifiniz bulunmamaktadır.</p>
+    </div>
+{% endif %}
+
+<style>
+/* Bu stiller dashboard.html'den kopyalandı */
+.offer-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.offer-box p {
+    margin: 0;
+    flex-grow: 1;
+}
+.offer-actions {
+    margin-left: 20px;
+    flex-shrink: 0;
+}
+</style>
+{% endblock %}

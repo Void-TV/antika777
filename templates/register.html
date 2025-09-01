@@ -1,0 +1,27 @@
+{% extends 'base_guest.html' %}
+{% block title %}Kayıt Ol{% endblock %}
+{% block content %}
+    <h1>Kayıt Ol</h1>
+    <form method="POST" action="">
+    {{ form.hidden_tag() }}
+    <div class="form-field">
+        {{ form.email.label }}
+        {{ form.email() }}
+    </div>
+    <div class="form-field">
+        {{ form.password.label }}
+        {{ form.password() }}
+    </div>
+    <div class="form-field">
+        {{ form.confirm_password.label }}
+        {{ form.confirm_password() }}
+    </div>
+    <div>
+        {{ form.submit(class="button") }}
+    </div>
+</form>
+    <p style="text-align: center; margin-top: 20px;">
+        <!-- HATA DÜZELTMESİ: 'login' -> 'giris_yap' olarak değiştirildi -->
+        Zaten hesabın var mı? <a href="{{ url_for('giris_yap') }}">Giriş Yap</a>
+    </p>
+{% endblock %}

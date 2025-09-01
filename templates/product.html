@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+
+<style>
+    .product-main-container { display: flex; gap: 30px; }
+    .product-media { flex: 1; }
+    .product-details { flex: 1; }
+    .main-image { width: 100%; border-radius: 8px; background-color: #f0f0f0; }
+    .rating-summary { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+    .stars { color: #ffc107; font-size: 1.5em; }
+    .stars-bg { color: #e0e0e0; }
+    .favorite-form .button { background: none; border: 2px solid #ccc; color: #333; }
+    .favorite-form .button.favorited { background-color: #ff4081; color: white; border-color: #ff4081;}
+    .review-section { margin-top: 30px; }
+    .review { border-bottom: 1px solid #eee; padding: 15px 0; }
+    .review:last-child { border-bottom: none; }
+    .review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+    .review-author { font-weight: bold; }
+    .review-form { margin-top: 20px; }
+    .star-rating input[type="radio"] { display: none; }
+    .star-rating label { font-size: 2em; color: #ccc; cursor: pointer; float: right; }
+    .star-rating input[type="radio"]:checked ~ label,
+    .star-rating label:hover,
+    .star-rating label:hover ~ label { color: #ffc107; }
+</style>
+
+<div class="content-box">
+    <div class="product-main-container">
+        <div class="product-media">
+            {% if product.thumbnail %}
+                <img src="{{ url_for('static', filename=app_config['PRODUCT_MEDIA_FOLDER'] + '/' + product.thumbnail) }}" alt="{{ product.name }}" class="main-image">
+            {% else %}
+                <div class="product-image-placeholder" style="height: 400px; display:flex; align-items:center; justify-content:center;">Ürün Görseli</div>
+            {% endif %}
+        </div>
+        <div class="product-details">
+            <h1>{{ product.name }}</h1>
+            <div class="rating-summary">
+                <span class="stars">
+                    {% for i in range(1, 6) %}
+                        {% if i <= product.average_rating %}★{% else %}<span class="stars-bg">★</span>{% endif %}
+                    {% endfor %}
+                </span>
+                <span>{{ product.average_rating }} ({{ product.reviews.count() }} değerlendirme)</span>
+            </div>
+            <p><strong>Satıcı:</strong> <a href="{{ url_for('magaza', anon_id=product.seller.anon_id) }}">Kullanıcı {{ product.seller.anon_id }}</a> ({{ product.seller.seller_rating }} ★)</p>
+            <p><strong>Açıklama:</strong> {{ product.description }}</p>
+            <p><strong>Fiyat:</strong> {{ "%.2f"|format(product.price) }} TL</p>
+            <p><strong>Mevcut Adet:</strong> {{ product.stock }}</p>
+            <hr>
+            
+            <div style="display: flex; gap: 10px; align-items: center;">
+                 {% if current_user.is_authenticated and not is_seller %}
+                    {% if product.publication_channel == 'Takas' %}
+                        <a href="{{ url_for('takas_teklif_et', hedef_urun_id=product.id) }}" class="button" style="background-color: #28a745; flex-grow: 1; padding: 15px; font-size: 1.2em;">Takas Teklif Et</a>
+                    {% else %}
+                        {% if existing_order %}
+                            <p><em>Bu ürün için zaten beklemede olan bir teklifiniz bulunmaktadır.</em></p>
+                        {% elif product.stock > 0 %}
+                             <button class="button" onclick="document.getElementById('offer-form-box').style.display='block';">Teklif Ver</button>
+                        {% else %}
+                             <p><em>Bu ürünün stoğu tükenmiştir.</em></p>
+                        {% endif %}
+                    {% endif %}
+                {% elif is_seller %}
+                    <p><em>Bu sizin kendi ürününüzdür.</em></p>
+                {% endif %}
+
+                {% if not is_seller %}
+                <form class="favorite-form" action="{{ url_for('favori_kaldir' if is_favorited else 'favori_ekle', urun_id=product.id) }}" method="POST">
+                    <button type="submit" class="button {% if is_favorited %}favorited{% endif %}">
+                        ♥ {{ 'Favoriden Kaldır' if is_favorited else 'Favoriye Ekle' }}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            
+             {% if not is_seller and not existing_order and product.publication_channel != 'Takas' and product.stock > 0 %}
+            <div id="offer-form-box" style="display:none; margin-top: 20px;">
+                <h3>Teklif Ver</h3>
+                <form method="POST" action="{{ url_for('urun_detaylari', urun_id=product.id) }}">
+                    {{ offer_form.hidden_tag() }}
+                    <div>
+                        {{ offer_form.offer_price.label }}<br>
+                        {{ offer_form.offer_price(type="number", step="0.01", min="0.01") }}
+                    </div>
+                    <div>
+                        {{ offer_form.quantity.label }}<br>
+                        {{ offer_form.quantity(type="number", min="1", max=product.stock) }}
+                    </div>
+                    <div>
+                        {{ offer_form.submit(class="button") }}
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="content-box review-section">
+    <h2>Değerlendirmeler ({{ product.reviews.count() }})</h2>
+    {% if product.reviews.count() > 0 %}
+        {% for review in product.reviews %}
+        <div class="review">
+            <div class="review-header">
+                <strong class="review-author">Kullanıcı {{ review.reviewer.anon_id }}</strong>
+                <span class="stars">
+                    {% for i in range(1, 6) %}{% if i <= review.rating %}★{% else %}<span class="stars-bg">★</span>{% endif %}{% endfor %}
+                </span>
+                <small class="text-muted">{{ review.timestamp.strftime('%d-%m-%Y') }}</small>
+            </div>
+            <p>{{ review.comment }}</p>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>Bu ürün için henüz değerlendirme yapılmamış. İlk değerlendirmeyi siz yapın!</p>
+    {% endif %}
+
+    {% if can_review %}
+    <div class="review-form">
+        <h3>Ürünü Değerlendir</h3>
+        <form method="POST">
+            {{ review_form.hidden_tag() }}
+            <div class="form-group">
+                <label>Puanınız</label>
+                <div class="star-rating">
+                    {{ review_form.rating }}
+                </div>
+            </div>
+            <div class="form-group">
+                {{ review_form.comment.label }}<br>
+                {{ review_form.comment(rows=4, style="width: 100%;") }}
+            </div>
+            {{ review_form.submit(class="button") }}
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+{% if recommendations %}
+<div class="content-box">
+    <h2>Bu Ürüne Bakanlar Bunlara da Baktı</h2>
+    <div class="product-grid-container" style="grid-template-columns: repeat(4, 1fr);">
+        {% for rec_product in recommendations %}
+        <div class="product-card">
+            <div class="product-image-container">
+                 {% if rec_product.thumbnail %}
+                    <img src="{{ url_for('static', filename=app_config['PRODUCT_MEDIA_FOLDER'] + '/' + rec_product.thumbnail) }}" alt="{{ rec_product.name }}" class="product-image">
+                {% else %}
+                    <div class="product-image-placeholder">Ürün Görseli</div>
+                {% endif %}
+            </div>
+            <div class="product-info">
+                <h4 class="product-name"><a href="{{ url_for('urun_detaylari', urun_id=rec_product.id) }}">{{ rec_product.name }}</a></h4>
+                <div class="product-price">{{ "%.2f"|format(rec_product.price) }} TL</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+<div style="text-align: right; margin-top: 20px;">
+    <a href="{{ url_for('report_item', report_type='product', item_id=product.id) }}" class="button-link-danger">Bu Ürünü Şikayet Et</a>
+</div>
+
+{% endblock %}
